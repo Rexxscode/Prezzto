@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Prezzto</title>
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="stylesheet" href="/assets/css/responsive.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navbar -->
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h1>Prezzto</h1>
+            </div>
+            <div class="navbar-actions">
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="Search...">
+                </div>
+                <div class="nav-icons">
+                    <button id="notification-bell" class="nav-icon-btn">
+                        <i class="fas fa-bell"></i>
+                        <span id="notification-badge" class="badge">3</span>
+                    </button>
+                    <div id="notifications-dropdown" class="dropdown-menu">
+                        <div class="dropdown-header">
+                            <h4>Notifications</h4>
+                        </div>
+                        <div id="notifications-list" class="dropdown-body">
+                            <!-- Notifications will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+                <div class="user-menu">
+                    <button id="user-menu-btn" class="user-menu-btn">
+                        <span id="user-avatar" class="avatar">U</span>
+                        <span id="user-name" class="user-name"></span>
+                        <span id="user-role" class="role-badge"></span>
+                    </button>
+                    <div id="user-menu" class="dropdown-menu">
+                        <div class="dropdown-body">
+                            <a href="/pages/dashboard.html" class="dropdown-item">
+                                <i class="fas fa-tachometer-alt"></i>
+                                Dashboard
+                            </a>
+                            <a href="/pages/profile.html" class="dropdown-item">
+                                <i class="fas fa-user"></i>
+                                Profile
+                            </a>
+                            <a href="#" class="dropdown-item" onclick="Navbar.logout()">
+                                <i class="fas fa-sign-out-alt"></i>
+                                Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar" id="sidebar"></aside>
+
+            <!-- Admin Content -->
+            <main class="content">
+                <div class="page-header">
+                    <h2>Admin Panel</h2>
+                </div>
+
+                <!-- System Statistics -->
+                <div class="section">
+                    <h3>System Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>Total Users</h3>
+                            <p id="stat-total-users" class="stat-value">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Restaurants</h3>
+                            <p id="stat-restaurants" class="stat-value">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Branches</h3>
+                            <p id="stat-branches" class="stat-value">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Active Subscriptions</h3>
+                            <p id="stat-subscriptions" class="stat-value">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="section">
+                    <h3>Quick Actions</h3>
+                    <div class="quick-actions-grid">
+                        <button class="btn btn-primary" onclick="AdminPanel.viewUsers()">
+                            <i class="fas fa-users"></i>
+                            Manage Users
+                        </button>
+                        <button class="btn btn-success" onclick="AdminPanel.viewRestaurants()">
+                            <i class="fas fa-utensils"></i>
+                            Manage Restaurants
+                        </button>
+                        <button class="btn btn-info" onclick="AdminPanel.viewAuditLogs()">
+                            <i class="fas fa-history"></i>
+                            View Audit Logs
+                        </button>
+                        <button class="btn btn-warning" onclick="AdminPanel.viewExpiringSubscriptions()">
+                            <i class="fas fa-bell"></i>
+                            Expiring Subscriptions
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="section">
+                    <h3>Recent Activity</h3>
+                    <div id="recent-activity" class="activity-list">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- System Health -->
+                <div class="section">
+                    <h3>System Health</h3>
+                    <div id="system-health" class="health-grid">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="/assets/js/config.js"></script>
+    <script src="/assets/js/auth.js"></script>
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/components/sidebar.js"></script>
+    <script src="/assets/components/navbar.js"></script>
+    <script src="/assets/js/admin.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!AuthService.checkAuth()) return;
+            
+            // Check if user is admin
+            const user = AuthService.getUser();
+            if (user.role !== 'admin') {
+                window.location.href = '/pages/dashboard.html';
+                return;
+            }
+            
+            // Load sidebar
+            Sidebar.init();
+            
+            // Initialize admin panel
+            AdminPanel.init();
+        });
+    </script>
+</body>
+</html>
+

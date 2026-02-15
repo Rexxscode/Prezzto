@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Prezzto</title>
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="stylesheet" href="/assets/css/auth.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>Prezzto</h1>
+                <p>Welcome back! Please login to your account</p>
+            </div>
+            
+            <form id="login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        placeholder="Enter your email"
+                        required
+                        autocomplete="email"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                        >
+                    </div>
+                </div>
+                
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="remember"> Remember me
+                    </label>
+                    <span class="forgot-password">Passwordless login enabled</span>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">
+                    <span class="btn-text">Login</span>
+                    <span class="btn-loader" style="display: none;">
+                        <span class="spinner"></span>
+                    </span>
+                </button>
+            </form>
+            
+            <div class="auth-footer">
+                <p>Don't have an account? <a href="/pages/register.html" class="link">Register now</a></p>
+            </div>
+        </div>
+        
+        <div class="auth-illustration">
+            <div class="illustration-content">
+                <h2>Smart Restaurant Management</h2>
+                <p>Streamline your operations with intelligent queue management and analytics</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/js/config.js"></script>
+    <script src="/assets/js/auth.js"></script>
+    <script src="/assets/js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Redirect if already logged in
+            if (AuthService.isAuthenticated()) {
+                const user = AuthService.getUser();
+                const redirectPath = user.role === 'customer' ? '/pages/dashboard.html' : '/pages/dashboard.html';
+                window.location.href = redirectPath;
+            }
+            
+            // Handle form submission
+            const loginForm = document.getElementById('login-form');
+            if (loginForm) {
+                loginForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    
+                    const email = document.getElementById('email').value;
+                    // Password input is intentionally UI-only and not sent to backend.
+                    const password = document.getElementById('password')?.value || '';
+                    void password;
+                    
+                    // Show loading state
+                    const submitBtn = loginForm.querySelector('button[type="submit"]');
+                    const btnText = submitBtn.querySelector('.btn-text');
+                    const btnLoader = submitBtn.querySelector('.btn-loader');
+                    
+                    btnText.style.display = 'none';
+                    btnLoader.style.display = 'inline-block';
+                    submitBtn.disabled = true;
+                    
+                    try {
+                        const result = await AuthService.login(email);
+                        
+                        if (result) {
+                            // Redirect based on role
+                            const user = AuthService.getUser();
+                            const redirectPath = user.role === 'customer' ? '/pages/dashboard.html' : '/pages/dashboard.html';
+                            window.location.href = redirectPath;
+                        }
+                    } catch (error) {
+                        showNotification(error.message, 'error');
+                        submitBtn.disabled = false;
+                        btnText.style.display = 'inline';
+                        btnLoader.style.display = 'none';
+                    }
+                });
+            }
+        });
+        
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.textContent = message;
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.padding = '12px 24px';
+            notification.style.borderRadius = '8px';
+            notification.style.color = 'white';
+            notification.style.zIndex = '9999';
+            notification.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+            
+            // Set background color based on type
+            const colors = {
+                success: '#10B981',
+                error: '#EF4444',
+                info: '#3B82F6',
+                warning: '#F59E0B'
+            };
+            
+            notification.style.backgroundColor = colors[type] || colors.info;
+            
+            // Add to body
+            document.body.appendChild(notification);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transition = 'opacity 0.3s';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

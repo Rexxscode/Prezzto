@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Queue Management - Prezzto</title>
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="stylesheet" href="/assets/css/queue.css">
+    <link rel="stylesheet" href="/assets/css/responsive.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navbar -->
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h1>Prezzto</h1>
+            </div>
+            <div class="navbar-actions">
+                <span id="current-user-name" class="user-name"></span>
+                <button onclick="AuthService.logout()" class="btn btn-danger">Logout</button>
+            </div>
+        </nav>
+
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar" id="sidebar"></aside>
+
+            <!-- Queue Management Content -->
+            <main class="content">
+                <div class="page-header">
+                    <h2>Queue Management</h2>
+                    <button class="btn btn-primary" onclick="QueueManager.openAddModal()">
+                        <span>+</span> Add to Queue
+                    </button>
+                </div>
+
+                <!-- Queue Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Today</h3>
+                        <p id="stat-total-today" class="stat-value">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Waiting</h3>
+                        <p id="stat-waiting" class="stat-value">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Avg Wait Time</h3>
+                        <p id="stat-avg-wait" class="stat-value">0 min</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Completed</h3>
+                        <p id="stat-completed" class="stat-value">0</p>
+                    </div>
+                </div>
+
+                <!-- Queue Filters -->
+                <div class="filters">
+                    <select id="status-filter" onchange="QueueManager.loadQueues()">
+                        <option value="all">All Status</option>
+                        <option value="waiting">Waiting</option>
+                        <option value="seated">Seated</option>
+                        <option value="served">Served</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    <input type="date" id="date-filter" onchange="QueueManager.loadQueues()">
+                    <button class="btn btn-secondary" onclick="QueueManager.refresh()">
+                        Refresh
+                    </button>
+                </div>
+
+                <!-- Queue Table -->
+                <div class="table-container">
+                    <table id="queue-table" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Queue #</th>
+                                <th>Customer</th>
+                                <th>Party Size</th>
+                                <th>Status</th>
+                                <th>Wait Time</th>
+                                <th>Estimated</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="queue-table-body">
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination" id="pagination"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add Queue Modal -->
+    <div id="add-queue-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add to Queue</h3>
+                <button class="close-btn" onclick="QueueManager.closeAddModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-queue-form">
+                    <div class="form-group">
+                        <label>Customer Name</label>
+                        <input type="text" name="customer_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" name="customer_phone">
+                    </div>
+                    <div class="form-group">
+                        <label>Party Size</label>
+                        <input type="number" name="party_size" min="1" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select name="priority">
+                            <option value="0">Normal</option>
+                            <option value="1">VIP</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <textarea name="notes" rows="3"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="QueueManager.closeAddModal()">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            Add to Queue
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Update Modal -->
+    <div id="status-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Update Status</h3>
+                <button class="close-btn" onclick="QueueManager.closeStatusModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="status-form">
+                    <input type="hidden" name="queue_id">
+                    <div class="form-group">
+                        <label>New Status</label>
+                        <select name="status" required>
+                            <option value="waiting">Waiting</option>
+                            <option value="seated">Seated</option>
+                            <option value="served">Served</option>
+                            <option value="cancelled">Cancelled</option>
+                            <option value="no-show">No Show</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="seat-number-group" style="display:none;">
+                        <label>Seat Number</label>
+                        <input type="text" name="seat_number" placeholder="e.g., A12, Table 5">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="QueueManager.closeStatusModal()">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            Update Status
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/js/config.js"></script>
+    <script src="/assets/js/auth.js"></script>
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/queue.js"></script>
+    <script src="/assets/components/sidebar.js"></script>
+    <script>
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!AuthService.checkAuth()) return;
+            
+            // Load sidebar
+            Sidebar.init();
+            
+            // Display user name
+            const user = AuthService.getUser();
+            document.getElementById('current-user-name').textContent = user.name;
+            
+            // Initialize queue manager
+            QueueManager.init();
+        });
+    </script>
+</body>
+</html>

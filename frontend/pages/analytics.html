@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - Prezzto</title>
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="stylesheet" href="/assets/css/analytics.css">
+    <link rel="stylesheet" href="/assets/css/responsive.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navbar -->
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h1>Prezzto</h1>
+            </div>
+            <div class="navbar-actions">
+                <span id="current-user-name" class="user-name"></span>
+                <button onclick="AuthService.logout()" class="btn btn-danger">Logout</button>
+            </div>
+        </nav>
+
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar" id="sidebar"></aside>
+
+            <!-- Analytics Content -->
+            <main class="content" id="analytics-dashboard">
+                <div class="page-header">
+                    <h2>Analytics & Reports</h2>
+                    <div class="header-actions">
+                        <input type="date" id="date-range" class="date-input">
+                        <button id="refresh-analytics" class="btn btn-secondary">Refresh</button>
+                    </div>
+                </div>
+
+                <!-- Loading Overlay -->
+                <div id="loading-overlay">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text">Loading analytics data...</div>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="summary-section">
+                    <div id="profit-summary">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Charts Grid -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Revenue & Orders Trend</h3>
+                        <div class="chart-container">
+                            <canvas id="revenue-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>Branch Performance Ranking</h3>
+                        <div class="chart-container">
+                            <canvas id="branch-ranking-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>Busy Hours Analysis</h3>
+                        <div class="chart-container">
+                            <canvas id="busy-hours-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>Profit by Branch</h3>
+                        <div class="chart-container">
+                            <canvas id="profit-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Sections -->
+                <div class="details-section">
+                    <div class="section-card">
+                        <h3>Branch Ranking Details</h3>
+                        <div id="branch-ranking-list" class="details-container">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <h3>Busy Hours Breakdown</h3>
+                        <div id="busy-hours-container" class="details-container">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="section-card full-width">
+                        <h3>Performance Bottlenecks</h3>
+                        <div id="bottlenecks-container" class="details-container">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="/assets/js/config.js"></script>
+    <script src="/assets/js/auth.js"></script>
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/analytics.js"></script>
+    <script src="/assets/components/sidebar.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!AuthService.checkAuth()) return;
+            
+            // Load sidebar
+            Sidebar.init();
+            
+            // Display user name
+            const user = AuthService.getUser();
+            document.getElementById('current-user-name').textContent = user.name;
+            
+            // Initialize analytics dashboard
+            AnalyticsDashboard.init();
+        });
+    </script>
+</body>
+</html>
+

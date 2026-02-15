@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Prezzto</title>
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="stylesheet" href="/assets/css/auth.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>Create Your Account</h1>
+                <p>Join Prezzto today</p>
+            </div>
+            
+            <form id="register-form" class="auth-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input 
+                            type="text" 
+                            id="name" 
+                            name="name" 
+                            placeholder="Enter your full name"
+                            required
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            placeholder="Enter your email"
+                            required
+                        >
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="restaurant-name">Restaurant Name *</label>
+                    <input 
+                        type="text" 
+                        id="restaurant-name" 
+                        name="restaurant_name" 
+                        placeholder="Enter your restaurant name"
+                        required
+                    >
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="phone">Phone Number *</label>
+                        <input 
+                            type="tel" 
+                            id="phone" 
+                            name="phone" 
+                            placeholder="+62..."
+                            required
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Address *</label>
+                        <textarea 
+                            id="address" 
+                            name="address" 
+                            rows="2"
+                            placeholder="Enter your restaurant address"
+                            required
+                        ></textarea>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">
+                    <span class="btn-text">Create Account</span>
+                    <span class="btn-loader" style="display: none;">
+                        <span class="spinner"></span>
+                    </span>
+                </button>
+            </form>
+            
+            <div class="auth-footer">
+                <p>Already have an account? <a href="/pages/login.html" class="link">Login here</a></p>
+            </div>
+        </div>
+        
+        <div class="auth-illustration">
+            <div class="illustration-content">
+                <h2>Start Managing Your Restaurant</h2>
+                <p>Powerful queue management and analytics to help your restaurant thrive</p>
+                <ul class="features-list">
+                    <li><i class="fas fa-check"></i> Intelligent Queue Management</li>
+                    <li><i class="fas fa-check"></i> Real-time Analytics</li>
+                    <li><i class="fas fa-check"></i> Multi-branch Support</li>
+                    <li><i class="fas fa-check"></i> Order Tracking</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/js/config.js"></script>
+    <script src="/assets/js/auth.js"></script>
+    <script src="/assets/js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Redirect if already logged in
+            if (AuthService.isAuthenticated()) {
+                window.location.href = '/pages/dashboard.html';
+            }
+            
+            // Handle form submission
+            const registerForm = document.getElementById('register-form');
+            if (registerForm) {
+                registerForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    
+                    const formData = {
+                        name: document.getElementById('name').value,
+                        email: document.getElementById('email').value,
+                        restaurant_name: document.getElementById('restaurant-name').value,
+                        phone: document.getElementById('phone').value,
+                        address: document.getElementById('address').value,
+                        branch_name: document.getElementById('restaurant-name').value,
+                        capacity: 50
+                    };
+                    
+                    // Show loading state
+                    const submitBtn = registerForm.querySelector('button[type="submit"]');
+                    const btnText = submitBtn.querySelector('.btn-text');
+                    const btnLoader = submitBtn.querySelector('.btn-loader');
+                    
+                    btnText.style.display = 'none';
+                    btnLoader.style.display = 'inline-block';
+                    submitBtn.disabled = true;
+                    
+                    try {
+                        // Call API to register
+                        const response = await fetch(API_BASE_URL + '/auth/register', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(formData)
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (data.status === 'success') {
+                            showNotification('Registration successful! Redirecting to dashboard...', 'success');
+                            setTimeout(() => {
+                                window.location.href = '/pages/dashboard.html';
+                            }, 2000);
+                        } else {
+                            showNotification(data.message || 'Registration failed', 'error');
+                            submitBtn.disabled = false;
+                            btnText.style.display = 'inline';
+                            btnLoader.style.display = 'none';
+                        }
+                    } catch (error) {
+                        showNotification('Registration failed: ' + error.message, 'error');
+                        submitBtn.disabled = false;
+                        btnText.style.display = 'inline';
+                        btnLoader.style.display = 'none';
+                    }
+                });
+            }
+        });
+        
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.textContent = message;
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.padding = '12px 24px';
+            notification.style.borderRadius = '8px';
+            notification.style.color = 'white';
+            notification.style.zIndex = '9999';
+            notification.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+            
+            const colors = {
+                success: '#10B981',
+                error: '#EF4444',
+                info: '#3B82F6',
+                warning: '#F59E0B'
+            };
+            
+            notification.style.backgroundColor = colors[type] || colors.info;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transition = 'opacity 0.3s';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
+

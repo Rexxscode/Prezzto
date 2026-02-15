@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Prezzto</title>
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="stylesheet" href="/assets/css/responsive.css">
+</head>
+<body>
+    <div class="app-container">
+        <nav class="navbar">
+            <div class="navbar-brand"><h1>Prezzto</h1></div>
+            <div class="navbar-actions">
+                <span id="current-user-name" class="user-name"></span>
+                <button onclick="AuthService.logout()" class="btn btn-danger">Logout</button>
+            </div>
+        </nav>
+
+        <div class="main-content">
+            <aside class="sidebar" id="sidebar"></aside>
+
+            <main class="content">
+                <div class="page-header">
+                    <h2>Reports</h2>
+                    <button id="reload-reports" class="btn btn-secondary">Reload</button>
+                </div>
+
+                <div class="stats-grid" id="report-summary"></div>
+
+                <div class="section" style="background:#fff;border-radius:8px;padding:16px;box-shadow:var(--shadow-sm);margin-bottom:16px;">
+                    <h3 style="margin-bottom:12px;">Top Branch Profitability</h3>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Branch</th>
+                                    <th>Revenue</th>
+                                    <th>Expenses</th>
+                                    <th>Profit</th>
+                                    <th>Margin</th>
+                                </tr>
+                            </thead>
+                            <tbody id="report-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="section" style="background:#fff;border-radius:8px;padding:16px;box-shadow:var(--shadow-sm);">
+                    <h3 style="margin-bottom:12px;">Revenue Trend</h3>
+                    <div class="chart-container" style="height:320px;position:relative;">
+                        <canvas id="reports-revenue-chart"></canvas>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="/assets/js/config.js"></script>
+    <script src="/assets/js/auth.js"></script>
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/components/sidebar.js"></script>
+    <script>
+        let reportsRevenueChart = null;
+
+        async function loadReports() {
+            const user = AuthService.getUser();
+            const today = new Date();
+            const start = new Date();
+            start.setDate(today.getDate() - 30);
+
+            const startDate = start.toISOString().split('T')[0];
+            const endDate = today.toISOString().split('T')[0];
+
+            const [revenueResp, profitResp] = await Promise.all([
+                API.getRevenueAnalytics({ start_date: startDate, end_date: endDate, branch_id: user.branch_id }),
+                API.getProfitPerBranch({ start_date: startDate, end_date: endDate })
+            ]);
+
+            const revenue = revenueResp?.data || {};
+            const profit = profitResp?.data || [];
+
+            renderSummary(revenue, profit);
+            renderTable(profit);
+            renderRevenueChart(revenue);
+        }
+
+        function renderSummary(revenue, profit) {
+            const totalRevenue = Number(revenue.total_revenue || 0);
+            const totalOrders = Number(revenue.total_orders || 0);
+            const totalProfit = profit.reduce((sum, b) => sum + Number(b.profit || 0), 0);
+            const avgMargin = profit.length ? (profit.reduce((s, b) => s + Number(b.profit_margin || 0), 0) / profit.length) : 0;
+
+            document.getElementById('report-summary').innerHTML = `
+                <div class="stat-card"><h3>Total Revenue (30d)</h3><p class="stat-value">${money(totalRevenue)}</p></div>
+                <div class="stat-card"><h3>Total Orders (30d)</h3><p class="stat-value">${totalOrders}</p></div>
+                <div class="stat-card"><h3>Total Profit</h3><p class="stat-value">${money(totalProfit)}</p></div>
+                <div class="stat-card"><h3>Avg Margin</h3><p class="stat-value">${avgMargin.toFixed(2)}%</p></div>
+            `;
+        }
+
+        function renderTable(profit) {
+            const body = document.getElementById('report-table-body');
+            if (!profit.length) {
+                body.innerHTML = '<tr><td colspan="5">No report data available</td></tr>';
+                return;
+            }
+
+            body.innerHTML = profit.map((b) => `
+                <tr>
+                    <td>${b.branch_name}</td>
+                    <td>${money(b.revenue || 0)}</td>
+                    <td>${money(b.expenses || 0)}</td>
+                    <td>${money(b.profit || 0)}</td>
+                    <td>${Number(b.profit_margin || 0).toFixed(2)}%</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderRevenueChart(revenue) {
+            const canvas = document.getElementById('reports-revenue-chart');
+            if (!canvas || typeof Chart === 'undefined') return;
+
+            if (reportsRevenueChart) reportsRevenueChart.destroy();
+
+            reportsRevenueChart = new Chart(canvas, {
+                type: 'line',
+                data: {
+                    labels: revenue.dates || [],
+                    datasets: [{
+                        label: 'Revenue',
+                        data: revenue.revenue || [],
+                        borderColor: '#3B82F6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.12)',
+                        fill: true,
+                        tension: 0.35
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: (v) => `Rp ${Number(v).toLocaleString()}`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function money(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(Number(amount || 0));
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!AuthService.checkAuth()) return;
+            Sidebar.init();
+
+            const user = AuthService.getUser();
+            document.getElementById('current-user-name').textContent = user?.name || '';
+
+            document.getElementById('reload-reports').addEventListener('click', loadReports);
+            await loadReports();
+        });
+    </script>
+</body>
+</html>
+

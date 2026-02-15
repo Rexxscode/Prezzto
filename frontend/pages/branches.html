@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Branches - Prezzto</title>
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="stylesheet" href="/assets/css/responsive.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navbar -->
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h1>Prezzto</h1>
+            </div>
+            <div class="navbar-actions">
+                <span id="current-user-name" class="user-name"></span>
+                <button onclick="AuthService.logout()" class="btn btn-danger">Logout</button>
+            </div>
+        </nav>
+
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar" id="sidebar"></aside>
+
+            <!-- Branches Content -->
+            <main class="content">
+                <div class="page-header">
+                    <h2>Branches Management</h2>
+                    <button class="btn btn-primary" onclick="BranchesManager.openAddModal()">
+                        Add Branch
+                    </button>
+                </div>
+
+                <!-- Branches Grid -->
+                <div id="branches-grid" class="branches-grid">
+                    <!-- Branches will be loaded here -->
+                </div>
+
+                <!-- Branches Table (Alternative View) -->
+                <div class="table-container" id="branches-table-container" style="display: none;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Code</th>
+                                <th>Address</th>
+                                <th>Phone</th>
+                                <th>Capacity</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="branches-table-body">
+                            <!-- Table data will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add/Edit Branch Modal -->
+    <div id="branch-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add Branch</h3>
+                <button class="close-btn" onclick="BranchesManager.closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="branch-form">
+                    <input type="hidden" id="branch-id">
+                    <div class="form-group">
+                        <label for="branch-name">Branch Name *</label>
+                        <input type="text" id="branch-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="branch-code">Branch Code *</label>
+                        <input type="text" id="branch-code" required>
+                        <small>Unique identifier (e.g., BR001)</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="branch-address">Address</label>
+                        <textarea id="branch-address" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="branch-phone">Phone</label>
+                        <input type="tel" id="branch-phone">
+                    </div>
+                    <div class="form-group">
+                        <label for="branch-capacity">Capacity</label>
+                        <input type="number" id="branch-capacity" min="10" max="500" value="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="branch-is-active">Status</label>
+                        <select id="branch-is-active">
+                            <option value="1">Active</option>
+                            <option value="0">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="BranchesManager.closeModal()">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            Save Branch
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/js/config.js"></script>
+    <script src="/assets/js/auth.js"></script>
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/components/sidebar.js"></script>
+    <script src="/assets/js/branches.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!AuthService.checkAuth()) return;
+            
+            // Load sidebar
+            Sidebar.init();
+            
+            // Display user name
+            const user = AuthService.getUser();
+            document.getElementById('current-user-name').textContent = user.name;
+            
+            // Initialize branches manager
+            BranchesManager.init();
+        });
+    </script>
+</body>
+</html>
+

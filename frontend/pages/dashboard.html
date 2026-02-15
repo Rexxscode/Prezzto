@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Prezzto</title>
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="stylesheet" href="/assets/css/dashboard.css">
+    <link rel="stylesheet" href="/assets/css/responsive.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navbar -->
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h1>Prezzto</h1>
+            </div>
+            <div class="navbar-actions">
+                <span id="current-user-name" class="user-name"></span>
+                <button onclick="AuthService.logout()" class="btn btn-danger">Logout</button>
+            </div>
+        </nav>
+
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar" id="sidebar"></aside>
+
+            <!-- Dashboard Content -->
+            <main class="content">
+                <div class="page-header">
+                    <div>
+                        <h2>Dashboard</h2>
+                        <small id="dashboard-data-mode" class="data-mode-indicator"></small>
+                    </div>
+                    <button id="refresh-btn" class="btn btn-secondary">Refresh</button>
+                </div>
+
+                <!-- Loading Overlay -->
+                <div id="loading-overlay">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text">Loading dashboard data...</div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Revenue (30 days)</h3>
+                        <p id="total-revenue" class="stat-value">Rp 0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Orders</h3>
+                        <p id="total-orders" class="stat-value">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Avg Order Value</h3>
+                        <p id="avg-order-value" class="stat-value">Rp 0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Queue Today</h3>
+                        <p id="total-queue" class="stat-value">0</p>
+                    </div>
+                </div>
+
+                <!-- Charts Row 1 -->
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <h3>Revenue & Orders Trend</h3>
+                        <div class="chart-container">
+                            <canvas id="revenue-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Branch Ranking</h3>
+                        <div class="chart-container">
+                            <canvas id="branch-ranking-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row 2 -->
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <h3>Busy Hours</h3>
+                        <div class="chart-container">
+                            <canvas id="busy-hours-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Profit by Branch</h3>
+                        <div class="chart-container">
+                            <canvas id="profit-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Branch Ranking List -->
+                <div class="section">
+                    <h3>Top Performing Branches</h3>
+                    <div id="branch-ranking-list" class="ranking-container">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Bottlenecks Alert -->
+                <div class="section">
+                    <h3>Performance Insights</h3>
+                    <div id="bottlenecks-container" class="bottlenecks-container">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="/assets/js/config.js"></script>
+    <script src="/assets/js/auth.js"></script>
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/dashboard.js"></script>
+    <script src="/assets/components/sidebar.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!AuthService.checkAuth()) return;
+            
+            // Load sidebar
+            Sidebar.init();
+            
+            // Display user name
+            const user = AuthService.getUser();
+            document.getElementById('current-user-name').textContent = user.name;
+            
+            // Initialize dashboard
+            const dashboard = new Dashboard();
+        });
+    </script>
+</body>
+</html>
+
